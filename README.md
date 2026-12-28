@@ -1,23 +1,25 @@
 # OdieCraft
 
-An all-in-one Minecraft mod kit. One jar gives you every OdieCraft mod, and each mod is also available on its own if you only want one.
+OdieCraft is a Minecraft mod that brings a growing set of features together in one jar. Every feature can also be downloaded on its own from its own repo.
 
 **Platforms:** Paper, Fabric, NeoForge, Forge
 **Minecraft:** 1.21.1 and up
 **Server-side:** vanilla clients can join, no client install needed. Fabric, NeoForge and Forge builds also work in single-player.
 
-## Included mods
+## Features
 
-| Mod | What it does | Standalone repo |
+| Feature | What it does | Standalone repo |
 |---|---|---|
 | Bottled Wisdom | Stores XP in furnaces, hoppers, chests and other containers. Fill glass bottles from them and drink the exact amount back. | [OdieusG/Bottled_Wisdom](https://github.com/OdieusG/Bottled_Wisdom) |
 | Hoarder's Order | Lets normally unstackable items stack while they're pristine, empty and unmodified. | [OdieusG/Hoarders_Order](https://github.com/OdieusG/Hoarders_Order) |
-| Rapid Arrows | Toggleable faster draw for bows and crossbows, with a customizable time. | [OdieusG/Rapid_Arrows](https://github.com/OdieusG/Rapid_Arrows) |
+| Swiftstring | Toggleable faster draw for bows and crossbows, with a customizable time. | [OdieusG/Swiftstring](https://github.com/OdieusG/Swiftstring) |
+
+More features are on the way.
 
 ## Download
 
-- **Full kit:** grab the OdieCraft jar for your platform and Minecraft version from [Releases](https://github.com/OdieusG/OdieCraft/releases).
-- **Single mod:** go to that mod's repo above and download its own jar.
+- **OdieCraft (everything):** grab the jar for your platform and Minecraft version from [Releases](https://github.com/OdieusG/OdieCraft/releases).
+- **One feature only:** go to that feature's repo above and download its jar.
 
 ## Configuration
 
