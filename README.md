@@ -1,3 +1,5 @@
+In the repo OdieusG/OdieCraft, replace README.md with the text below, exactly as written. Change only README.md, commit it to main with the message "README: add Gadget Satchel", then show me the commit.
+
 # OdieCraft
 
 OdieCraft is a Minecraft mod that brings a growing set of features together in one jar. Every feature can also be downloaded on its own from its own repo.
@@ -13,6 +15,7 @@ OdieCraft is a Minecraft mod that brings a growing set of features together in o
 | Bottled Wisdom | Stores XP in furnaces, hoppers, chests and other containers. Fill glass bottles from them and drink the exact amount back. | [OdieusG/Bottled_Wisdom](https://github.com/OdieusG/Bottled_Wisdom) |
 | Hoarder's Order | Lets normally unstackable items stack while they're pristine, empty and unmodified. | [OdieusG/Hoarders_Order](https://github.com/OdieusG/Hoarders_Order) |
 | Swiftstring | Toggleable faster draw for bows and crossbows, with a customizable time. | [OdieusG/Swiftstring](https://github.com/OdieusG/Swiftstring) |
+| Gadget Satchel | Extra utility items: a chestplate parachute, an ore detector, a grappling hook and a sleeping bag. | [OdieusG/Gadget_Satchel](https://github.com/OdieusG/Gadget_Satchel) |
 
 More features are on the way.
 
