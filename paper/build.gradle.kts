@@ -31,6 +31,8 @@ java {
 }
 
 val generatedSourceDirectory = layout.buildDirectory.dir("generated/sources/kitPaper/java")
+// Fixes where two features meet (see buildSrc/src/main/kotlin/KitPatches.kt), applied as the sources are copied.
+val kitPatches = KitPatches.active(features)
 val generatedResourceDirectory = layout.buildDirectory.dir("generated/resources/kitPaper")
 
 sourceSets {
@@ -40,11 +42,12 @@ sourceSets {
     }
 }
 
-// Each feature's Paper code, unchanged except that its entrypoint extends FeaturePlugin (OdieCraft's
+// Each feature's Paper code, unchanged except for the kit's fixes and that its entrypoint extends FeaturePlugin (OdieCraft's
 // stand-in for JavaPlugin, see FeaturePlugin.java) instead of JavaPlugin. Plus the list of features.
 val generatePaperSources = tasks.register("generatePaperSources") {
     for (feature in features) inputs.dir(File(feature.dir, "paper/src/main/java"))
     inputs.property("features", features.map { listOf(it.id, it.name, it.version, it.paperKey("main"), it.paperKey("bootstrapper")) })
+    inputs.property("patches", kitPatches.map { it.description })
     outputs.dir(generatedSourceDirectory)
     doLast {
         val root = generatedSourceDirectory.get().asFile
@@ -56,6 +59,9 @@ val generatePaperSources = tasks.register("generatePaperSources") {
             sourceRoot.walkTopDown().filter { it.isFile && it.name.endsWith(".java") }.forEach { source ->
                 val path = source.relativeTo(sourceRoot).invariantSeparatorsPath
                 var text = source.readText()
+                for (patch in kitPatches.filter { it.featureId == feature.id && it.root == "paper/src/main/java" && it.file == path }) {
+                    text = KitPatches.apply(text, patch)
+                }
                 if (path == mainPath) {
                     val swapped = text
                         .replace("import org.bukkit.plugin.java.JavaPlugin;", "import io.github.odieusg.odiecraft.paper.FeaturePlugin;")

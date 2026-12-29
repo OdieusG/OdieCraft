@@ -6,6 +6,7 @@ plugins {
 evaluationDependsOn(":core")
 
 val minecraftVersion = sc.current.version
+val loaderName = "forge"
 // Minecraft 1.21.x runs on Java 21; 26.1 and later need Java 25.
 val javaVersion = if (minecraftVersion.startsWith("1.")) 21 else 25
 val mcMin = sc.properties["mc.min"].toString()
@@ -22,6 +23,10 @@ version = "$modVersion+" + (if (mcMin == mcMax) mcMin else "$mcMin-$mcMax")
 base.archivesName.set("$modId-forge")
 
 val generatedBuildInfoDirectory = layout.buildDirectory.dir("generated/sources/buildInfo/java")
+// Fixes where two features meet (see buildSrc/src/main/kotlin/KitPatches.kt): the touched source folders
+// are compiled from a patched copy.
+val kitPatches = KitPatches.active(features)
+val patchedSourceDirectory = layout.buildDirectory.dir("generated/sources/kitPatched")
 val generatedMetadataDirectory = layout.buildDirectory.dir("generated/resources/kitMetadata")
 
 sourceSets {
@@ -29,7 +34,8 @@ sourceSets {
         // OdieCraft's own code, then every feature's shared, Forge and version-specific code
         // (each feature borrows another version's code where its own src.shared / src.forge says so).
         java.setSrcDirs(listOf(rootProject.file("src/shared/java"), rootProject.file("src/forge/java")) +
-            features.flatMap { it.javaDirs("forge", minecraftVersion) })
+            features.flatMap { it.javaDirs("forge", minecraftVersion) }
+                .map { KitPatches.redirect(it, features, kitPatches, patchedSourceDirectory.get().asFile) })
         java.srcDir(generatedBuildInfoDirectory)
         resources.setSrcDirs(listOf(rootProject.file("src/main/resources")) + features.flatMap { it.resourceDirs(minecraftVersion) })
         // Each feature's own metadata is replaced by the kit's (generated below).
@@ -109,12 +115,21 @@ dependencies {
     implementation(project(":core"))
 }
 
+val patchFeatureSources = tasks.register("patchFeatureSources") {
+    inputs.property("patches", kitPatches.map { it.description })
+    for (patch in kitPatches) inputs.dir(File(features.first { it.id == patch.featureId }.dir, patch.root))
+    outputs.dir(patchedSourceDirectory)
+    doLast {
+        KitPatches.writePatched(features, kitPatches, patchedSourceDirectory.get().asFile, setOf("src/shared/java", "src/$loaderName/java"))
+    }
+}
+
 tasks.named<JavaCompile>("compileJava") {
-    dependsOn(generateBuildInfo)
+    dependsOn(generateBuildInfo, patchFeatureSources)
 }
 
 tasks.withType<Jar>().configureEach {
-    dependsOn(generateBuildInfo)
+    dependsOn(generateBuildInfo, patchFeatureSources)
 }
 
 java {
