@@ -11,7 +11,7 @@ class KitFeature(val dir: File) {
     private val properties = Properties().apply {
         File(dir, "gradle.properties").reader().use { load(it) }
     }
-    private val nodeTables = readToml(File(dir, "stonecutter.properties.toml"))
+    private val nodeTables = KitToml(File(dir, "stonecutter.properties.toml"))
 
     val id: String = properties.getProperty("mod_id")
     val name: String = properties.getProperty("mod_name")
@@ -23,9 +23,7 @@ class KitFeature(val dir: File) {
 
     /** A Stonecutter property for one node, read the way Stonecutter does: [loader."version"], then ["version"], then the top. */
     fun nodeProperty(key: String, minecraftVersion: String, loader: String): String? =
-        nodeTables["$loader.\"$minecraftVersion\""]?.get(key)
-            ?: nodeTables["\"$minecraftVersion\""]?.get(key)
-            ?: nodeTables[""]?.get(key)
+        nodeTables.nodeProperty(key, minecraftVersion, loader)
 
     /** The feature's Java source folders for one node, with its own src.shared / src.<loader> borrowing. */
     fun javaDirs(loader: String, minecraftVersion: String): List<File> {
@@ -87,23 +85,30 @@ class KitFeature(val dir: File) {
                 KitFeature(dir)
             }
 
-        /** Just enough TOML for stonecutter.properties.toml: [table] headers and key = "value" lines. */
-        private fun readToml(file: File): Map<String, Map<String, String>> {
-            val tables = linkedMapOf<String, MutableMap<String, String>>("" to linkedMapOf())
-            var current = ""
-            for (raw in file.readLines()) {
-                val line = raw.substringBefore('#').trim()
-                if (line.isEmpty()) continue
-                if (line.startsWith("[") && line.endsWith("]")) {
-                    current = line.removePrefix("[").removeSuffix("]").replace(" ", "")
-                    tables.getOrPut(current) { linkedMapOf() }
-                } else if ('=' in line) {
-                    val key = line.substringBefore('=').trim()
-                    val value = line.substringAfter('=').trim().trim('"')
-                    tables.getValue(current)[key] = value
-                }
+    }
+}
+
+/** Just enough TOML for stonecutter.properties.toml: [table] headers and key = "value" lines. */
+class KitToml(file: File) {
+    private val tables = linkedMapOf<String, MutableMap<String, String>>("" to linkedMapOf())
+
+    init {
+        var current = ""
+        for (raw in file.readLines()) {
+            val line = raw.substringBefore('#').trim()
+            if (line.isEmpty()) continue
+            if (line.startsWith("[") && line.endsWith("]")) {
+                current = line.removePrefix("[").removeSuffix("]").replace(" ", "")
+                tables.getOrPut(current) { linkedMapOf() }
+            } else if ('=' in line) {
+                tables.getValue(current)[line.substringBefore('=').trim()] = line.substringAfter('=').trim().trim('"')
             }
-            return tables
         }
     }
+
+    /** A Stonecutter property for one node, read the way Stonecutter does: [loader."version"], then ["version"], then the top. */
+    fun nodeProperty(key: String, minecraftVersion: String, loader: String): String? =
+        tables["$loader.\"$minecraftVersion\""]?.get(key)
+            ?: tables["\"$minecraftVersion\""]?.get(key)
+            ?: tables[""]?.get(key)
 }

@@ -17,7 +17,7 @@ plugins {
 
 rootProject.name = "OdieCraft"
 
-include("core", "paper")
+include("core", "paper", "universal")
 
 stonecutter {
     create(rootProject) {

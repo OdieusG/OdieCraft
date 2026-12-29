@@ -71,7 +71,10 @@ object KitMetadata {
     private fun mcRange(mcMin: String, mcMax: String) = if (mcMin == mcMax) "[$mcMin]" else "[$mcMin,$mcMax]"
 
     /** META-INF/neoforge.mods.toml (neoforge = true) or META-INF/mods.toml (Forge). */
-    fun modsToml(kit: Kit, version: String, features: List<KitFeature>, mcMin: String, mcMax: String, neoforge: Boolean): String = buildString {
+    fun modsToml(
+        kit: Kit, version: String, features: List<KitFeature>, mcMin: String, mcMax: String, neoforge: Boolean,
+        mixins: List<String> = mixinConfigs(features)
+    ): String = buildString {
         val loaderId = if (neoforge) "neoforge" else "forge"
         val required = if (neoforge) "type=\"required\"" else "mandatory=true"
         appendLine("modLoader=\"javafml\"")
@@ -89,7 +92,7 @@ object KitMetadata {
             appendLine("displayTest=\"IGNORE_SERVER_VERSION\"")
         }
         if (neoforge) {
-            for (config in mixinConfigs(features)) {
+            for (config in mixins) {
                 appendLine()
                 appendLine("[[mixins]]")
                 appendLine("config=\"$config\"")

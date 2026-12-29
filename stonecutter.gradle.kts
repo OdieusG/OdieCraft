@@ -60,7 +60,15 @@ val releaseZips = tasks.register("releaseZips") {
                 KitFeature.load(rootDir, providers.gradleProperty("kit_features").get()).joinToString(", ") + ".")
             appendLine("Don't add a feature's own jar next to it; OdieCraft already has it, with the same configs and commands.")
             appendLine()
-            appendLine("Pick the jar for your server type and Minecraft version. Use one jar only.")
+            val universal = selected.filter { typeOf(it) !in types.keys }
+            if (universal.isNotEmpty()) {
+                appendLine("One jar for every server: ${universal.joinToString { it.name }}")
+                appendLine("  works on Paper, Fabric, NeoForge and Forge, Minecraft ${range(universal.first())}. Install it as below for your server type.")
+                appendLine()
+                appendLine("Or pick the smaller jar for your server type and Minecraft version. Use one jar only.")
+            } else {
+                appendLine("Pick the jar for your server type and Minecraft version. Use one jar only.")
+            }
             for ((type, label) in types) {
                 val ofType = selected.filter { typeOf(it) == type }
                 if (ofType.isEmpty()) continue
@@ -110,6 +118,7 @@ tasks.register("release") {
     description = "Builds every Paper, Fabric, NeoForge and Forge jar into build/release, plus download zips and the resource pack."
     dependsOn(releasePack)
     dependsOn(":paper:releaseJar")
+    dependsOn(":universal:releaseJar")
     dependsOn(subprojects.filter { it.name.endsWith("-fabric") || it.name.endsWith("-neoforge") || it.name.endsWith("-forge") }.map { "${it.path}:releaseJar" })
     finalizedBy(releaseZips)
 }

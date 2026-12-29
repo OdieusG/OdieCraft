@@ -16,7 +16,8 @@ val modName = providers.gradleProperty("mod_name").get()
 val modVersion = providers.gradleProperty("mod_version").get()
 val forgeVersion = sc.properties["deps.forge"]
 val features = KitFeature.load(rootDir, providers.gradleProperty("kit_features").get())
-val mixinConfigs = KitMetadata.mixinConfigs(features)
+// The features' mixin configs, plus OdieCraft's own Forge fix (see src/forge/java/.../mixin/forge).
+val mixinConfigs = KitMetadata.mixinConfigs(features) + "odiecraft.mixins.json"
 
 // Jar names carry the Minecraft range the jar covers, e.g. odiecraft-forge-1.0+1.21.2-1.21.4.jar.
 version = "$modVersion+" + (if (mcMin == mcMax) mcMin else "$mcMin-$mcMax")
@@ -80,6 +81,15 @@ val generateMetadata = tasks.register("generateKitMetadata") {
     doLast {
         val root = generatedMetadataDirectory.get().asFile
         File(root, "META-INF/mods.toml").apply { parentFile.mkdirs() }.writeText(toml)
+        File(root, "odiecraft.mixins.json").writeText("""
+            {
+              "required": true,
+              "minVersion": "0.8",
+              "package": "io.github.odieusg.odiecraft.mixin.forge",
+              "compatibilityLevel": "JAVA_21",
+              "mixins": ["BlockEntityCapsMixin"]
+            }
+        """.trimIndent() + "\n")
         File(root, "pack.mcmeta").writeText("{\n  \"pack\": {\n    \"description\": \"$modName resources\",\n    $fields\n  }\n}\n")
     }
 }
