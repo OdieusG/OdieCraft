@@ -112,7 +112,8 @@ val generatePaperResources = tasks.register("generatePaperResources") {
             appendLine("version: $modVersion")
             appendLine("main: io.github.odieusg.odiecraft.paper.OdieCraftPlugin")
             appendLine("bootstrapper: io.github.odieusg.odiecraft.paper.OdieCraftBootstrap")
-            appendLine("description: All of $modName in one plugin: ${features.joinToString(", ")}.")
+            val description = "All of $modName in one plugin: ${features.joinToString(", ")}."
+            appendLine("description: '${description.replace("'", "''")}'")
             appendLine("api-version: '1.21'")
             appendLine("permissions:")
             for (feature in features) feature.paperPermissionLines().forEach { appendLine(it) }

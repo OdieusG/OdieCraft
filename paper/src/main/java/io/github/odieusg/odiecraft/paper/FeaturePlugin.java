@@ -12,9 +12,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginBase;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginLoader;
-import org.bukkit.plugin.PluginLogger;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,9 +35,10 @@ import java.util.logging.Logger;
  * plugins/&lt;Name&gt; data folder and config.toml, same /command and permissions. The kit build compiles each
  * feature's PaperEntrypoint with "extends JavaPlugin" swapped for this class; nothing else in it changes.
  * Anything a feature registers (listeners, tasks, commands) is registered for this feature, on the server's
- * own systems, and runs while OdieCraft is enabled.
+ * own systems, and runs while OdieCraft is enabled. PluginBase (the server's own base class for plugins) gives
+ * it the name-based equals, hashCode and namespace that newer Paper versions expect of a plugin.
  */
-public abstract class FeaturePlugin implements Plugin {
+public abstract class FeaturePlugin extends PluginBase {
     private Plugin kit;
     private PluginDescriptionFile description;
     private YamlConfiguration descriptor;
@@ -66,7 +67,8 @@ public abstract class FeaturePlugin implements Plugin {
         }
         // plugins/<Name>, next to OdieCraft's own folder: where the standalone plugin keeps its files.
         dataFolder = new File(kit.getDataFolder().getParentFile(), description.getName());
-        logger = new PluginLogger(this);
+        // Named after the feature, so its console lines read [BottledWisdom] ... as from the standalone plugin.
+        logger = Logger.getLogger(description.getName());
     }
 
     final void setEnabledState(boolean enabled) {
@@ -232,11 +234,6 @@ public abstract class FeaturePlugin implements Plugin {
     }
 
     @Override
-    public String getName() {
-        return description.getName();
-    }
-
-    @Override
     public LifecycleEventManager<Plugin> getLifecycleManager() {
         return kit.getLifecycleManager();
     }
@@ -249,16 +246,6 @@ public abstract class FeaturePlugin implements Plugin {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         return null;
-    }
-
-    @Override
-    public final boolean equals(Object other) {
-        return this == other;
-    }
-
-    @Override
-    public final int hashCode() {
-        return System.identityHashCode(this);
     }
 
     @Override
