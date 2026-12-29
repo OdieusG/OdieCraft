@@ -1,0 +1,12 @@
+[submodule "features/Bottled_Wisdom"]
+	path = features/Bottled_Wisdom
+	url = https://github.com/OdieusG/Bottled_Wisdom.git
+[submodule "features/Hoarders_Order"]
+	path = features/Hoarders_Order
+	url = https://github.com/OdieusG/Hoarders_Order.git
+[submodule "features/Swiftstring"]
+	path = features/Swiftstring
+	url = https://github.com/OdieusG/Swiftstring.git
+[submodule "features/Gadget_Satchel"]
+	path = features/Gadget_Satchel
+	url = https://github.com/OdieusG/Gadget_Satchel.git
