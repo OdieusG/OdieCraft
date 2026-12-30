@@ -34,7 +34,7 @@ public final class SpigotCompat {
 
     /** The Minecraft version, e.g. 1.21.1 (Paper: Server#getMinecraftVersion). */
     public static String minecraftVersion() {
-        return Bukkit.getBukkitVersion().split("-")[0];
+        return SpigotNms.VERSION;
     }
 
     /** The server's command map (Paper: Server#getCommandMap; on Spigot it's on CraftServer). */

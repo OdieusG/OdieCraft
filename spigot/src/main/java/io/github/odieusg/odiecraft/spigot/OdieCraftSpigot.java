@@ -1,10 +1,15 @@
 package io.github.odieusg.odiecraft.spigot;
 
 import io.github.odieusg.odiecraft.core.OdieCraft;
+import org.bukkit.Bukkit;
+import org.bukkit.Keyed;
+import org.bukkit.NamespacedKey;
 import org.bukkit.event.HandlerList;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -64,7 +69,38 @@ public final class OdieCraftSpigot extends JavaPlugin {
         }
         if (newDataPacks) {
             getLogger().info("Loading the data pack a feature just added (first start only)");
-            getServer().getScheduler().runTask(this, () -> getServer().reloadData());
+            // Paper drops recipes added by plugins when it reloads data (Spigot keeps them), so the features'
+            // recipes are put back afterwards, once it has settled.
+            List<Recipe> recipes = featureRecipes();
+            getServer().getScheduler().runTask(this, () -> {
+                getServer().reloadData();
+                restore(recipes);
+                getServer().getScheduler().runTaskLater(this, () -> restore(recipes), 20L);
+            });
+        }
+    }
+
+    /** The recipes the features added (any not in Minecraft's own namespace). */
+    private static List<Recipe> featureRecipes() {
+        List<Recipe> recipes = new ArrayList<>();
+        for (Iterator<Recipe> it = Bukkit.recipeIterator(); it.hasNext(); ) {
+            Recipe recipe = it.next();
+            if (recipe instanceof Keyed keyed && !NamespacedKey.MINECRAFT.equals(keyed.getKey().getNamespace())) {
+                recipes.add(recipe);
+            }
+        }
+        return recipes;
+    }
+
+    private void restore(List<Recipe> recipes) {
+        int restored = 0;
+        for (Recipe recipe : recipes) {
+            if (Bukkit.getRecipe(((Keyed) recipe).getKey()) == null && Bukkit.addRecipe(recipe)) {
+                restored++;
+            }
+        }
+        if (restored > 0) {
+            getLogger().info("Put back " + restored + " recipes the data reload removed");
         }
     }
 

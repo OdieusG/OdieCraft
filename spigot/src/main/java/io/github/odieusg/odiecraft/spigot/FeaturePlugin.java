@@ -123,6 +123,26 @@ public abstract class FeaturePlugin extends PluginBase {
         return description;
     }
 
+    /**
+     * Paper runs Spigot plugins too, and its Plugin interface has two more methods that PluginBase calls (getName
+     * goes through getPluginMeta). This class is compiled against Spigot, so it declares them itself, with Paper's
+     * types (compile-time stand-ins, never shipped). Spigot never calls them. On Paper the description is the
+     * plugin's PluginMeta, and lifecycle events are OdieCraft's own.
+     */
+    public io.papermc.paper.plugin.configuration.PluginMeta getPluginMeta() {
+        return (io.papermc.paper.plugin.configuration.PluginMeta) (Object) description;
+    }
+
+    @SuppressWarnings("unchecked")
+    public io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager<Plugin> getLifecycleManager() {
+        try {
+            return (io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager<Plugin>)
+                    kit.getClass().getMethod("getLifecycleManager").invoke(kit);
+        } catch (ReflectiveOperationException exception) {
+            throw new UnsupportedOperationException("Lifecycle events are a Paper feature", exception);
+        }
+    }
+
     @Override
     public FileConfiguration getConfig() {
         if (config == null) {

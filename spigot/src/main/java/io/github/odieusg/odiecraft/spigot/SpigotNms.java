@@ -21,7 +21,13 @@ import java.util.StringJoiner;
  */
 public final class SpigotNms {
     private static final Properties NAMES = new Properties();
-    private static final String VERSION = Bukkit.getBukkitVersion().split("-")[0];
+    /** The Minecraft version, e.g. 1.21.1 (Paper 26.x reports "26.4.1.build.94-beta"). */
+    static final String VERSION = minecraftVersion(Bukkit.getBukkitVersion());
+    /**
+     * True where the server's Minecraft classes have Mojang's names: Paper and its forks (the jar tells Paper not
+     * to remap it), and Spigot from 26.1. Then the names are used as they are.
+     */
+    private static final boolean MOJANG_NAMES = exists("net.minecraft.world.level.block.entity.BlockEntity");
 
     static {
         try (InputStream in = SpigotNms.class.getClassLoader().getResourceAsStream("odiecraft/spigot-names.properties")) {
@@ -36,9 +42,27 @@ public final class SpigotNms {
     private SpigotNms() {
     }
 
+    private static String minecraftVersion(String bukkitVersion) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^\\d+(\\.\\d+)*").matcher(bukkitVersion);
+        return matcher.find() ? matcher.group() : bukkitVersion.split("-")[0];
+    }
+
+    private static boolean exists(String className) {
+        try {
+            Class.forName(className, false, SpigotNms.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException exception) {
+            return false;
+        }
+    }
+
+    private static String name(String key, String fallback) {
+        return MOJANG_NAMES ? fallback : NAMES.getProperty(VERSION + key, fallback);
+    }
+
     /** A Minecraft class by its Mojang name. */
     public static Class<?> forName(String mojangName) throws ClassNotFoundException {
-        return Class.forName(NAMES.getProperty(VERSION + "|class|" + mojangName, mojangName));
+        return Class.forName(name("|class|" + mojangName, mojangName));
     }
 
     /** A CraftBukkit class, e.g. "inventory.CraftItemStack" (Spigot keeps CraftBukkit in a versioned package). */
@@ -73,6 +97,9 @@ public final class SpigotNms {
 
     /** The run-time name of a member, looked up on the class, its superclasses and interfaces. */
     private static String lookup(Class<?> type, String member) {
+        if (MOJANG_NAMES) {
+            return null;
+        }
         Deque<Class<?>> queue = new ArrayDeque<>();
         Set<Class<?>> seen = new HashSet<>();
         queue.add(type);

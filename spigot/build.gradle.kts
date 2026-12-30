@@ -45,9 +45,12 @@ val generatedResourceDirectory = layout.buildDirectory.dir("generated/resources/
 val kitPatches = KitPatches.active(features)
 
 sourceSets {
+    // Paper's two plugin types that its Plugin interface adds (see FeaturePlugin): compiled against, never shipped.
+    create("paperStubs")
     main {
         java.srcDir(generatedSourceDirectory)
         resources.srcDir(generatedResourceDirectory)
+        compileClasspath += sourceSets["paperStubs"].output
     }
 }
 
@@ -158,6 +161,9 @@ val spigotTestVersions = listOf("1.21.1", "1.21.8", "26.4.1")
 
 tasks.shadowJar {
     archiveClassifier.set("")
+    // On Paper (which runs Spigot plugins too) the plugin uses Minecraft's names as the server has them, so Paper
+    // mustn't rewrite its reflection as if it used Spigot's names (see SpigotNms). Spigot ignores this.
+    manifest.attributes("paperweight-mappings-namespace" to "mojang")
     // One Spigot jar covers every version: odiecraft-spigot-1.0+1.21.1-26.4.1.jar.
     archiveVersion.set("$modVersion+1.21.1-26.4.1")
     relocate("net.kyori", "io.github.odieusg.odiecraft.shadow.net.kyori")
