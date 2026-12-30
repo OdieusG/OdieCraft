@@ -4,7 +4,7 @@ In the repo OdieusG/OdieCraft, replace README.md with the text below, exactly as
 
 OdieCraft is a Minecraft mod that brings a growing set of features together in one jar. Every feature can also be downloaded on its own from its own repo.
 
-**Platforms:** Paper, Fabric, NeoForge, Forge
+**Platforms:** Paper, Spigot, Fabric, NeoForge, Forge
 **Minecraft:** 1.21.1 and up
 **Server-side:** vanilla clients can join, no client install needed. Fabric, NeoForge and Forge builds also work in single-player.
 

@@ -18,9 +18,11 @@ import java.util.zip.ZipFile
 
 /**
  * Builds the one OdieCraft jar: every per-version build (Fabric, NeoForge and Forge, each Minecraft range)
- * plus the Paper plugin, in a single jar that each loader reads its own way.
+ * plus the Paper and Spigot plugins, in a single jar that each loader reads its own way.
  *
  * - Paper reads paper-plugin.yml and runs the Paper code at the top of the jar, as in the Paper jar.
+ * - Spigot reads plugin.yml (Paper never does while paper-plugin.yml is there) and runs the Spigot code
+ *   (io.github.odieusg.odiecraft.spigot), as in the Spigot jar.
  * - Fabric, NeoForge and Forge read their own metadata (fabric.mod.json, neoforge.mods.toml, mods.toml),
  *   which point at small version-independent entrypoints (io.github.odieusg.odiecraft.loader). Those pick the
  *   build for the running loader and Minecraft version and start the features from it.
@@ -89,6 +91,7 @@ object KitUniversal {
         features: List<KitFeature>,
         nodes: List<Node>,
         paperJar: File,
+        spigotJar: File,
         loaderClasses: File,
         mcMin: String,
         mcMax: String
@@ -119,6 +122,14 @@ object KitUniversal {
 
             // 1. The Paper plugin, as built: its code, the features' shared core and the bundled TOML library.
             ZipFile(paperJar).use { zip ->
+                for (entry in zip.entries()) {
+                    if (entry.isDirectory || entry.name.equals("META-INF/MANIFEST.MF", true)) continue
+                    put(entry.name, zip.getInputStream(entry).readBytes())
+                }
+            }
+
+            // 1b. The Spigot plugin, as built (what it shares with the Paper plugin is already in).
+            ZipFile(spigotJar).use { zip ->
                 for (entry in zip.entries()) {
                     if (entry.isDirectory || entry.name.equals("META-INF/MANIFEST.MF", true)) continue
                     put(entry.name, zip.getInputStream(entry).readBytes())

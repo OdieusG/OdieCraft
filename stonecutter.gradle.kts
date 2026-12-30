@@ -38,12 +38,14 @@ val releaseZips = tasks.register("releaseZips") {
         val jars = dir.listFiles { f -> f.name.endsWith(".jar") }!!.sortedWith(byVersion)
         val types = linkedMapOf(
             "paper" to "Paper",
+            "spigot" to "Spigot",
             "fabric" to "Fabric",
             "neoforge" to "NeoForge",
             "forge" to "Forge"
         )
         val install = mapOf(
             "paper" to "Put the jar in the server's plugins folder.",
+            "spigot" to "Put the jar in the server's plugins folder. On Paper, use the Paper jar.",
             "fabric" to "Put the jar in the mods folder, with Fabric API for the same Minecraft version. Needs Fabric Loader 0.20.1 or newer.",
             "neoforge" to "Put the jar in the mods folder.",
             "forge" to "Put the jar in the mods folder."
@@ -63,7 +65,7 @@ val releaseZips = tasks.register("releaseZips") {
             val universal = selected.filter { typeOf(it) !in types.keys }
             if (universal.isNotEmpty()) {
                 appendLine("One jar for every server: ${universal.joinToString { it.name }}")
-                appendLine("  works on Paper, Fabric, NeoForge and Forge, Minecraft ${range(universal.first())}. Install it as below for your server type.")
+                appendLine("  works on Paper, Spigot, Fabric, NeoForge and Forge, Minecraft ${range(universal.first())}. Install it as below for your server type.")
                 appendLine()
                 appendLine("Or pick the smaller jar for your server type and Minecraft version. Use one jar only.")
             } else {
@@ -115,9 +117,10 @@ val releasePack = tasks.register<Copy>("releasePack") {
 
 tasks.register("release") {
     group = "build"
-    description = "Builds every Paper, Fabric, NeoForge and Forge jar into build/release, plus download zips and the resource pack."
+    description = "Builds every Paper, Spigot, Fabric, NeoForge and Forge jar into build/release, plus download zips and the resource pack."
     dependsOn(releasePack)
     dependsOn(":paper:releaseJar")
+    dependsOn(":spigot:releaseJar")
     dependsOn(":universal:releaseJar")
     dependsOn(subprojects.filter { it.name.endsWith("-fabric") || it.name.endsWith("-neoforge") || it.name.endsWith("-forge") }.map { "${it.path}:releaseJar" })
     finalizedBy(releaseZips)

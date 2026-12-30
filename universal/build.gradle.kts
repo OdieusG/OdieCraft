@@ -12,6 +12,7 @@ val loaders = listOf("fabric", "neoforge", "forge")
 val nodeProjects = rootProject.subprojects.filter { p -> loaders.any { p.name.endsWith("-$it") } }
 nodeProjects.forEach { evaluationDependsOn(it.path) }
 evaluationDependsOn(":paper")
+evaluationDependsOn(":spigot")
 
 val nodes = nodeProjects.map { node ->
     val version = node.name.substringBeforeLast('-')
@@ -120,13 +121,15 @@ tasks.processResources {
 }
 
 val paperJar = project(":paper").tasks.named<Jar>("jar")
+val spigotJar = project(":spigot").tasks.named<Jar>("shadowJar")
 val universalJar = tasks.register("universalJar") {
     group = "build"
-    description = "Builds the one OdieCraft jar for Paper, Fabric, NeoForge and Forge on every Minecraft version."
-    dependsOn(tasks.named("classes"), paperJar)
+    description = "Builds the one OdieCraft jar for Paper, Spigot, Fabric, NeoForge and Forge on every Minecraft version."
+    dependsOn(tasks.named("classes"), paperJar, spigotJar)
     nodes.forEach { dependsOn(it.second) }
     inputs.files(nodes.map { it.third.jar })
     inputs.file(paperJar.flatMap { it.archiveFile })
+    inputs.file(spigotJar.flatMap { it.archiveFile })
     inputs.dir(sourceSets.main.get().output.classesDirs.singleFile)
     inputs.dir(generatedMetadata)
     val output = layout.buildDirectory.file("libs/$modId-$universalVersion.jar")
@@ -139,7 +142,7 @@ val universalJar = tasks.register("universalJar") {
         generatedMetadata.get().asFile.copyRecursively(staging, overwrite = true)
         KitUniversal.build(
             output.get().asFile, modName, modVersion, features, nodes.map { it.third },
-            paperJar.get().archiveFile.get().asFile, staging, mcMin, mcMax
+            paperJar.get().archiveFile.get().asFile, spigotJar.get().archiveFile.get().asFile, staging, mcMin, mcMax
         )
     }
 }
