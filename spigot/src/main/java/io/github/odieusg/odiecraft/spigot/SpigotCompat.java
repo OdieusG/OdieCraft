@@ -126,9 +126,68 @@ public final class SpigotCompat {
     public static void setPose(Player player, Pose pose, boolean fixed) {
     }
 
-    /** The address the player typed to join (Paper only); Spigot doesn't say, so the configured host is used. */
+    /** Paper's Player#getVirtualHost, where the server has it. */
+    private static final Method PAPER_VIRTUAL_HOST = paperVirtualHost();
+    /** On Spigot: the address each online player typed to join, from their login (see HostListener). */
+    private static final Map<java.util.UUID, String> HOSTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static Method paperVirtualHost() {
+        try {
+            return Player.class.getMethod("getVirtualHost");
+        } catch (NoSuchMethodException exception) {
+            return null;
+        }
+    }
+
+    /**
+     * The address the player typed to join (Paper: Player#getVirtualHost). Gadget Satchel builds its resource
+     * pack link from it; without it the link would say "localhost", which only works on the server's own machine.
+     */
     public static InetSocketAddress virtualHost(Player player) {
-        return null;
+        if (PAPER_VIRTUAL_HOST != null) {
+            try {
+                return (InetSocketAddress) PAPER_VIRTUAL_HOST.invoke(player);
+            } catch (ReflectiveOperationException | ClassCastException exception) {
+                return null;
+            }
+        }
+        String typed = HOSTS.get(player.getUniqueId());
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        // "host:port" as the client sent it; keep the host (the pack link adds its own port).
+        String host = typed;
+        int nul = host.indexOf('\0');
+        if (nul >= 0) {
+            host = host.substring(0, nul);
+        }
+        int colon = host.lastIndexOf(':');
+        if (colon > 0 && host.indexOf(':') == colon) {
+            host = host.substring(0, colon);
+        } else if (host.startsWith("[") && host.contains("]")) {
+            host = host.substring(1, host.indexOf(']'));
+        }
+        return InetSocketAddress.createUnresolved(host, 0);
+    }
+
+    /** Registered by OdieCraft on servers without Paper's virtual host: remembers the address each player typed. */
+    static org.bukkit.event.Listener hostListener() {
+        if (PAPER_VIRTUAL_HOST != null) {
+            return null;
+        }
+        return new HostListener();
+    }
+
+    private static final class HostListener implements org.bukkit.event.Listener {
+        @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+        public void onLogin(org.bukkit.event.player.PlayerLoginEvent event) {
+            HOSTS.put(event.getPlayer().getUniqueId(), event.getHostname());
+        }
+
+        @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+        public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+            HOSTS.remove(event.getPlayer().getUniqueId());
+        }
     }
 
     /**

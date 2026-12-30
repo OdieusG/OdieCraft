@@ -58,6 +58,10 @@ public final class OdieCraftSpigot extends JavaPlugin {
     @Override
     public void onEnable() {
         getLogger().info(OdieCraft.loadMessage("Spigot", SpigotCompat.minecraftVersion()));
+        org.bukkit.event.Listener hosts = SpigotCompat.hostListener();
+        if (hosts != null) {
+            getServer().getPluginManager().registerEvents(hosts, this);
+        }
         for (FeaturePlugin feature : features) {
             feature.setEnabledState(true);
             try {
